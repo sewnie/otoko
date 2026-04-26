@@ -30,7 +30,7 @@ func extractAlbum(
 		return err
 	}
 
-	trunc := item.BandName + " - " + item.Title + " - "
+	trunc := sanitizer.Replace(item.BandName + " - " + item.Title + " - ")
 	for _, f := range r.File {
 		if f.FileInfo().IsDir() {
 			return errors.New("unexpected directory")
