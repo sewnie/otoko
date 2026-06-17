@@ -51,7 +51,8 @@ func (t *Time) UnmarshalJSON(b []byte) error {
 }
 
 type Track struct {
-	// Artist, duration excluded
+	// duration excluded
+	Artist string // necessary for compilations or splits
 	Title  string
 	Number int64  // 0 if item is track
 	URL    string // empty if not from wishlist
@@ -66,10 +67,17 @@ func (t *Track) UnmarshalJSON(b []byte) error {
 		return err
 	}
 
+	artist, ok := data["artist"].(string)
+	if !ok {
+		return errors.New("bandcamp: expected artist")
+	}
+	t.Artist = artist
+
 	title, ok := data["title"].(string)
 	if !ok {
 		return errors.New("bandcamp: expected title")
 	}
+
 	// For some strange awful reason, the API reports -- over -.
 	if title == "--" {
 		title = "-"

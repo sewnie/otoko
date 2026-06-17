@@ -140,21 +140,17 @@ func (cmd *syncCmd) valid(name string, item *bandcamp.Item) bool {
 		return err != nil
 	}
 
-	if !cmd.Strict {
-		f, err := os.ReadDir(name)
-		if err != nil {
-			return false
+	for _, track := range item.Tracks {
+		name := filepath.Join(name, fmt.Sprintf("%02d %s",
+			track.Number, sanitizer.Replace(track.Title)))
+
+		if !cmd.Strict {
+			name += ".*"
+		} else {
+			name += bandcamp.Extensions[cmd.Format]
 		}
 
-		return len(f)-1 >= len(item.Tracks)
-	}
-
-	for _, track := range item.Tracks {
-		name := filepath.Join(name, fmt.Sprintf("%02d %s%s",
-			track.Number, sanitizer.Replace(track.Title),
-			bandcamp.Extensions[cmd.Format]))
-		_, err := os.Stat(name)
-		if err != nil {
+		if m, _ := filepath.Glob(name); len(m) != 1 {
 			return false
 		}
 	}

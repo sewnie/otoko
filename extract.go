@@ -7,7 +7,6 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"strings"
 
 	"github.com/sewnie/otoko/bandcamp"
 )
@@ -29,27 +28,21 @@ func extractAlbum(
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-
-	trunc := sanitizer.Replace(item.BandName + " - " + item.Title + " - ")
-	for _, f := range r.File {
+	for i, f := range r.File {
 		if f.FileInfo().IsDir() {
 			return errors.New("unexpected directory")
 		}
 
-		// life - demo two - 05 twelve travel.flac -> '05 twelve travel.flac'
+		// This is incredibly fragile. Rather than using Sscanf or using
+		// a regexp expression, directly rely on the Bandcamp archival
+		// order to assume the location of tracks
 		name := f.Name
-		if a, found := strings.CutPrefix(name, trunc); found {
-			name = a
-		} else {
-			// It is unknown if Bandcamp lets artists ship their own files,
-			// but these additional album covers are the only things I've
-			// noticed present in the archives.
-			switch filepath.Ext(f.Name) {
-			case ".jpg", ".png":
-			default:
-				return fmt.Errorf("unknown file %s", f.Name)
-			}
+		if i <= len(item.Tracks)-1 {
+			t := &item.Tracks[i]
+			name = fmt.Sprintf("%02d - %s.%s",
+				t.Number, t.Title, filepath.Ext(f.Name))
 		}
+		// Pass filename as-is otherwise
 
 		dst, err := os.OpenFile(filepath.Join(dir, name),
 			os.O_WRONLY|os.O_CREATE|os.O_TRUNC, f.Mode())
