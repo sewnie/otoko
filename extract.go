@@ -39,7 +39,7 @@ func extractAlbum(
 		name := f.Name
 		if i <= len(item.Tracks)-1 {
 			t := &item.Tracks[i]
-			name = fmt.Sprintf("%02d - %s.%s",
+			name = fmt.Sprintf("%02d %s.%s",
 				t.Number, t.Title, filepath.Ext(f.Name))
 		}
 		// Pass filename as-is otherwise
