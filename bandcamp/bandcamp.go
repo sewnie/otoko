@@ -1,3 +1,6 @@
+// Copyright (c) 2024-2026 sewn <sewn@disroot.org>
+// SPDX-License-Identifier: ISC
+
 // Package bandcamp provides required Web API access to undocumented user API.
 package bandcamp
 
