@@ -42,7 +42,7 @@ func extractAlbum(
 		if i <= len(item.Tracks)-1 {
 			t := &item.Tracks[i]
 			name = fmt.Sprintf("%02d %s.%s",
-				t.Number, t.Title, filepath.Ext(f.Name))
+				t.Number, sanitizer.Replace(t.Title), filepath.Ext(f.Name))
 		} else if !strings.HasPrefix(name, "cover.") {
 			log.Println("Warning: unrecognized filepath:", name)
 		}
