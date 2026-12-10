@@ -8,10 +8,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log"
 	"os"
 	"path/filepath"
-	"strings"
 
 	"github.com/sewnie/otoko/bandcamp"
 )
@@ -44,10 +42,8 @@ func extractAlbum(
 		name := f.Name
 		if i <= len(item.Tracks)-1 {
 			t := &item.Tracks[i]
-			name = fmt.Sprintf("%02d %s.%s",
+			name = fmt.Sprintf("%02d %s%s",
 				t.Number, sanitizer.Replace(t.Title), filepath.Ext(f.Name))
-		} else if !strings.HasPrefix(name, "cover.") {
-			log.Println("Warning: unrecognized filepath:", name)
 		}
 		// Pass filename as-is otherwise
 
